@@ -8,6 +8,28 @@ tags: [stereo-vision, rock-mass, point-cloud, OpenCV]
 
 `JRM3D` 是 **Jointed Rock Mass 3D** 的简称，对应“基于双目立体视觉的节理岩体三维结构建模方法”。项目将原 MATLAB App 的图像导入、双目拆分、相机标定、校正、视差、深度和点云流程重建为 Python/OpenCV 工程，并新增结构面产状提取。
 
+## 系统框图
+
+```mermaid
+flowchart TD
+    A["左右目棋盘格标定图"] --> B["双目标定 · calibrate"]
+    B --> C["标定文件 stereo.yaml"]
+    D["双目合成图"] --> E["左右目拆分 · split"]
+    E --> F["待测岩体左右目图像"]
+    C --> G["极线校正"]
+    F --> G
+    G --> H["SGBM 稠密视差"]
+    H --> I["视差预览 disparity.png"]
+    H --> J["Q 矩阵三维重投影"]
+    C --> J
+    J --> K["深度筛选与点云滤波"]
+    K --> L["彩色点云 rock_mass.ply"]
+    L --> M["RANSAC 平面拟合与产状计算 · analyze"]
+    M --> N["结构面结果 discontinuities.csv"]
+```
+
+已有独立的左右目原图时，可直接输入 `reconstruct`。该命令执行极线校正、视差计算、重投影和点云滤波。产状以输入点云坐标系计算，报告地理倾向前需将点云统一到具有北向和竖直基准的坐标系。
+
 ## 快速开始
 
 ```powershell
